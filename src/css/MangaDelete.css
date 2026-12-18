@@ -1,0 +1,27 @@
+.manga-delete {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.manga-delete:hover {
+  color: #b86565;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .manga-delete {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .manga-card:hover .manga-delete,
+  .manga-card:focus-within .manga-delete {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

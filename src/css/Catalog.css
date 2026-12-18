@@ -1,0 +1,131 @@
+.catalog-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: catalog-spin 0.8s linear infinite;
+}
+
+@keyframes catalog-spin {
+  to { transform: rotate(360deg); }
+}
+
+.catalog {
+  max-width: 1100px;
+  margin: 32px auto;
+  padding: 0 24px;
+}
+
+.catalog-filter {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.catalog-filter input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid #cbd5df;
+}
+
+.catalog-filter p {
+  white-space: nowrap;
+}
+
+.catalog ul {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 28px 18px;
+  list-style: none;
+  padding: 0;
+}
+
+.catalog li {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.catalog-cover {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  display: flex;
+  align-items: end;
+  padding: 14px;
+  background: #36597c;
+  color: white;
+  font: bold 20px Georgia, serif;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.catalog li:nth-child(4n+2) .catalog-cover {
+  background: #944b41;
+}
+
+.catalog li:nth-child(4n+3) .catalog-cover {
+  background: #28665f;
+}
+
+.catalog li:nth-child(4n) .catalog-cover {
+  background: #63517b;
+}
+
+.catalog-cover img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.catalog li p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.catalog button,
+.catalog li span {
+  margin-top: auto;
+  padding: 8px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.catalog button {
+  border: 1px solid #4d779a;
+  background: #4d779a;
+  color: white;
+  cursor: pointer;
+}
+
+.catalog button:hover {
+  background: white;
+  color: #4d779a;
+}
+
+@media (max-width: 950px) {
+  .catalog ul {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .catalog ul {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-spinner { animation: none; }
+}

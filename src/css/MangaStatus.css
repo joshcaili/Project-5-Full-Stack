@@ -1,0 +1,10 @@
+.manga-status {
+  max-width: 100%;
+  padding: 6px;
+  border: 1px solid #cbd5df;
+  border-radius: 3px;
+  background: white;
+  color: #364a63;
+  font: inherit;
+  font-size: 13px;
+}
