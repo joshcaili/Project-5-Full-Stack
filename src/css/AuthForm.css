@@ -1,0 +1,48 @@
+.auth {
+  margin-top: 20px;
+}
+
+.auth label {
+  display: block;
+  margin: 12px 0 5px;
+  font-size: 12px;
+}
+
+.auth input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #cbd5df;
+}
+
+.auth-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.auth button {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #4d779a;
+  background: #4d779a;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.auth button:hover,
+.auth button[value="signup"] {
+  background: white;
+  color: #36597c;
+}
+
+.auth p {
+  margin: 10px 0 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.auth [role="alert"] {
+  color: #963a3a;
+}

@@ -1,3 +1,4 @@
+import AuthForm from './components/AuthForm';
 import Catalog from './components/Catalog';
 import { useEffect, useState } from 'react';
 import MangaAdd from './components/MangaAdd';
@@ -136,6 +137,7 @@ function App() {
           <div className="avatar" aria-hidden="true">MR</div>
           <h1>Manga Reader</h1>
 
+          <AuthForm />
           <MangaAdd onAdd={addManga} disabled={disabled} />
         </aside>
 
