@@ -1,3 +1,4 @@
+import { supabase } from './supabase';
 import AuthForm from './components/AuthForm';
 import Catalog from './components/Catalog';
 import useCatalog from './hooks/useCatalog';
@@ -12,6 +13,28 @@ import './css/App.css';
 const api = '/api/manga';
 
 function App() {
+  const [, setSession] = useState(null);
+
+  useEffect(() => {
+    if (!supabase) return;
+
+    // A login or logout can happen before the saved session arrives.
+    let restoring = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (restoring) setSession(data.session);
+    });
+
+    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      restoring = false;
+      setSession(nextSession);
+    });
+
+    return () => {
+      restoring = false;
+      data.subscription.unsubscribe();
+    };
+  }, []);
+
   const catalog = useCatalog();
   const [manga, setManga] = useState([]);
   const [query, setQuery] = useState('');
