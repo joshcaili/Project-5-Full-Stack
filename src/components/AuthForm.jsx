@@ -20,7 +20,10 @@ function AuthForm() {
       return;
     }
 
-    if (password.length < 6) {
+    // Both buttons submit the form. Pressing Enter defaults to Log in.
+    const button = event.nativeEvent.submitter;
+    const signingUp = button && button.value === 'signup';
+    if (signingUp && password.length < 6) {
       setError('Use at least 6 characters for your password.');
       return;
     }
@@ -28,14 +31,22 @@ function AuthForm() {
     setPending(true);
     try {
       const credentials = { email: email.trim(), password };
-      const { data, error } = await supabase.auth.signUp(credentials);
-      if (error) {
-        setError(error.message);
+      let result;
+      if (signingUp) {
+        result = await supabase.auth.signUp(credentials);
+      } else {
+        result = await supabase.auth.signInWithPassword(credentials);
+      }
+
+      if (result.error) {
+        setError(result.error.message);
         return;
       }
 
       setPassword('');
-      if (data.session) {
+      if (!signingUp) {
+        setMessage('You are logged in.');
+      } else if (result.data.session) {
         setMessage('Account created. You are logged in.');
       } else {
         setMessage('Check your email to confirm your account, then log in.');
@@ -64,14 +75,14 @@ function AuthForm() {
       <input
         id="password"
         type="password"
-        autoComplete="new-password"
+        autoComplete="current-password"
         disabled={pending}
         required
         value={password}
         onChange={event => setPassword(event.target.value)}
       />
       <div className="auth-buttons">
-        <button type="button" disabled>Log in</button>
+        <button type="submit" disabled={pending}>Log in</button>
         <button type="submit" value="signup" disabled={pending}>Sign up</button>
       </div>
       {error && <p role="alert">{error}</p>}
