@@ -6,10 +6,9 @@ function MangaCard({ manga, onStatusChange, onDelete, disabled }) {
   return (
     <li className="manga-card">
       <div className="cover">
-        {manga.image ? (
-          <img src={manga.image} alt="" />
-        ) : (
-          <p aria-hidden="true">{manga.title}</p>
+        <p aria-hidden="true">{manga.title}</p>
+        {manga.image && (
+          <img key={manga.image} src={manga.image} alt="" onError={event => { event.target.hidden = true; }} />
         )}
       </div>
       <div className="manga-info">

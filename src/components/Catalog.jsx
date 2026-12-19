@@ -1,18 +1,27 @@
 import { useState } from 'react';
 import '../css/Catalog.css';
-import useCatalog from '../hooks/useCatalog';
+import { getCover } from '../catalog';
 
-export default function Catalog({ saved, onSave, disabled }) {
-  const { data, loading, error, loadManga } = useCatalog();
+export default function Catalog({ catalog, saved, onSave, disabled }) {
+  const { data, loading, error, loadManga } = catalog;
   const [query, setQuery] = useState('');
 
-  if (loading) return <p role="status"><span className="catalog-spinner" aria-hidden="true" /> Loading manga...</p>;
-  if (error) return <p role="alert">{error} <button onClick={loadManga}>Retry</button></p>;
-  if (data.length === 0) return <p role="status">No titles were returned. <button type="button" onClick={loadManga}>Reload</button></p>;
-
-  function getCover(item) {
-    if (!item.images || !item.images.jpg) return '';
-    return item.images.jpg.image_url;
+  if (loading || error || data.length === 0) {
+    return (
+      <section className="catalog" aria-label="Manga catalog">
+        <div className="catalog-message" role={error ? 'alert' : 'status'}>
+          {loading && <span className="catalog-spinner" aria-hidden="true" />}
+          {loading && <p>Loading manga...</p>}
+          {error && <p>{error}</p>}
+          {!loading && !error && <p>No titles were returned.</p>}
+          {!loading && (
+            <button type="button" onClick={loadManga}>
+              {error ? 'Retry' : 'Reload'}
+            </button>
+          )}
+        </div>
+      </section>
+    );
   }
 
   function isSaved(item) {

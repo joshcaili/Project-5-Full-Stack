@@ -1,5 +1,7 @@
 import AuthForm from './components/AuthForm';
 import Catalog from './components/Catalog';
+import useCatalog from './hooks/useCatalog';
+import { getCover, matchCatalog } from './catalog';
 import { useEffect, useState } from 'react';
 import MangaAdd from './components/MangaAdd';
 import MangaList from './components/MangaList';
@@ -10,6 +12,7 @@ import './css/App.css';
 const api = '/api/manga';
 
 function App() {
+  const catalog = useCatalog();
   const [manga, setManga] = useState([]);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -50,7 +53,12 @@ function App() {
 
   const searchText = query.trim().toLowerCase();
   const isFiltered = Boolean(searchText || statusFilter);
-  const visibleManga = manga.filter((item) => {
+  const displayManga = manga.map(book => {
+    const match = matchCatalog(book, catalog.data);
+    if (!match) return book;
+    return { ...book, mal_id: match.mal_id, image: getCover(match) || book.image };
+  });
+  const visibleManga = displayManga.filter((item) => {
     const matchesSearch =
       item.title.toLowerCase().includes(searchText) ||
       (item.author || '').toLowerCase().includes(searchText);
@@ -131,7 +139,7 @@ function App() {
       )}
       {saving && <p role="status">Saving changes...</p>}
       {saveError && <p role="alert">{saveError}</p>}
-      <Catalog saved={manga} onSave={saveBook} disabled={disabled} />
+      <Catalog catalog={catalog} saved={displayManga} onSave={saveBook} disabled={disabled} />
       <main className="page-content">
         <aside className="profile">
           <div className="avatar" aria-hidden="true">MR</div>
