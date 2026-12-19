@@ -10,7 +10,9 @@ import MangaSearch from './components/MangaSearch';
 import MangaStatus from './components/MangaStatus';
 import './css/App.css';
 
-const api = '/api/manga';
+const raw = import.meta.env.VITE_API_URL;
+const API_URL = raw ? raw.trim().replace(/\/+$/, '') : null;
+const api = API_URL + '/api/manga';
 
 function App() {
   const [session, setSession] = useState(null);
@@ -66,6 +68,7 @@ function MangaPage({ session, catalog, catalogQuery, setCatalogQuery }) {
 
     async function loadManga() {
       try {
+        if (!API_URL) throw new Error('Missing API address');
         const response = await fetch(api);
         if (!response.ok) throw new Error();
         const items = await response.json();
@@ -182,7 +185,7 @@ function MangaPage({ session, catalog, catalogQuery, setCatalogQuery }) {
       {session && loading && <p role="status">Loading your list...</p>}
       {loadFailed && (
         <p role="alert">
-          Could not load your list. <button onClick={retryList}>Retry list</button>
+          {API_URL ? 'Could not load your list.' : 'Set VITE_API_URL.'} <button onClick={retryList}>Retry list</button>
         </p>
       )}
       {saving && <p role="status">Saving changes...</p>}

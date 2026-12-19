@@ -8,8 +8,16 @@ function required(name) {
   return value.trim();
 }
 
+function list(name) {
+  return required(name)
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 export const config = Object.freeze({
   supabaseUrl: required('SUPABASE_URL'),
   supabaseSecretKey: required('SUPABASE_SECRET_KEY'),
+  corsOrigins: list('CORS_ORIGINS'),
   port: Number(process.env.PORT ?? 3000),
 });

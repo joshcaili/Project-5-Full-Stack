@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 import { config } from './config/env.js';
 import { supabase } from './data/supabase.js';
 import { checkId, statuses, validateManga } from './middleware/validation.js';
@@ -8,6 +9,12 @@ import { notFound, errorHandler } from './middleware/errors.js';
 const app = express();
 
 app.use(logger);
+app.use(cors({ origin: config.corsOrigins }));
+
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true });
+});
+
 app.use(express.json());
 
 app.get('/', (req, res) => {
