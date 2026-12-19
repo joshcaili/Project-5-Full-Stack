@@ -1,10 +1,8 @@
-import { useState } from 'react';
 import '../css/Catalog.css';
 import { getCover } from '../catalog';
 
-export default function Catalog({ catalog, saved, onSave, disabled }) {
+export default function Catalog({ catalog, query, setQuery, saved, onSave, disabled }) {
   const { data, loading, error, loadManga } = catalog;
-  const [query, setQuery] = useState('');
 
   if (loading || error || data.length === 0) {
     return (

@@ -36,6 +36,21 @@ function App() {
   }, []);
 
   const catalog = useCatalog();
+  const [catalogQuery, setCatalogQuery] = useState('');
+  const readerId = session ? session.user.id : 'visitor';
+
+  return (
+    <MangaPage
+      key={readerId}
+      session={session}
+      catalog={catalog}
+      catalogQuery={catalogQuery}
+      setCatalogQuery={setCatalogQuery}
+    />
+  );
+}
+
+function MangaPage({ session, catalog, catalogQuery, setCatalogQuery }) {
   const [manga, setManga] = useState([]);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -46,6 +61,7 @@ function App() {
   const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
+    if (!session) return;
     let ignore = false;
 
     async function loadManga() {
@@ -54,7 +70,10 @@ function App() {
         if (!response.ok) throw new Error();
         const items = await response.json();
         if (!Array.isArray(items)) throw new Error();
-        if (!ignore) setManga(items);
+        if (!ignore) {
+          setLoadFailed(false);
+          setManga(items);
+        }
       } catch {
         if (!ignore) setLoadFailed(true);
       } finally {
@@ -64,7 +83,7 @@ function App() {
 
     loadManga();
     return () => { ignore = true; };
-  }, [attempt]);
+  }, [attempt, session]);
 
   function retryList() {
     setLoadFailed(false);
@@ -72,7 +91,7 @@ function App() {
     setAttempt(current => current + 1);
   }
 
-  const disabled = loading || saving || loadFailed;
+  const disabled = !session || loading || saving || loadFailed;
 
   const searchText = query.trim().toLowerCase();
   const isFiltered = Boolean(searchText || statusFilter);
@@ -160,7 +179,7 @@ function App() {
         )}
       </header>
 
-      {loading && <p role="status">Loading your list...</p>}
+      {session && loading && <p role="status">Loading your list...</p>}
       {loadFailed && (
         <p role="alert">
           Could not load your list. <button onClick={retryList}>Retry list</button>
@@ -168,19 +187,28 @@ function App() {
       )}
       {saving && <p role="status">Saving changes...</p>}
       {saveError && <p role="alert">{saveError}</p>}
-      <Catalog catalog={catalog} saved={displayManga} onSave={saveBook} disabled={disabled} />
+      <Catalog
+        catalog={catalog}
+        query={catalogQuery}
+        setQuery={setCatalogQuery}
+        saved={displayManga}
+        onSave={saveBook}
+        disabled={disabled}
+      />
       <main className="page-content">
         <aside className="profile">
           <div className="avatar" aria-hidden="true">MR</div>
           <h1>Manga Reader</h1>
 
           {!session && <AuthForm />}
-          <MangaAdd onAdd={addManga} disabled={disabled} />
+          {session && <MangaAdd onAdd={addManga} disabled={disabled} />}
         </aside>
 
         <section className="list-area" aria-labelledby="list-title">
           <div className="list-heading">
             <h2 id="list-title">My manga</h2>
+            {!supabase && <p role="alert">Set the Supabase URL and publishable key.</p>}
+            {supabase && !session && <p className="list-count">Log in to view and save manga.</p>}
             {!loading && !loadFailed && <p className="list-count" role="status">{count} {entryLabel}</p>}
           </div>
           {manga.length > 0 && (
