@@ -13,7 +13,7 @@ import './css/App.css';
 const api = '/api/manga';
 
 function App() {
-  const [, setSession] = useState(null);
+  const [session, setSession] = useState(null);
 
   useEffect(() => {
     if (!supabase) return;
@@ -152,6 +152,12 @@ function App() {
     <div className="app">
       <header className="top-bar">
         <p className="logo">Mangalist</p>
+        {session && (
+          <>
+            <span>Logged in as {session.user.email}</span>
+            <button type="button" onClick={() => supabase.auth.signOut()}>Log out</button>
+          </>
+        )}
       </header>
 
       {loading && <p role="status">Loading your list...</p>}
@@ -168,7 +174,7 @@ function App() {
           <div className="avatar" aria-hidden="true">MR</div>
           <h1>Manga Reader</h1>
 
-          <AuthForm />
+          {!session && <AuthForm />}
           <MangaAdd onAdd={addManga} disabled={disabled} />
         </aside>
 
