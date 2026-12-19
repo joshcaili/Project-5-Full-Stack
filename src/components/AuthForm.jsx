@@ -1,18 +1,61 @@
 import { useState } from 'react';
+import { supabase } from '../supabase';
 import '../css/AuthForm.css';
 
 function AuthForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (pending) return;
+
+    setMessage('');
+    setError('');
+    if (!supabase) {
+      setError('Set the Supabase URL and publishable key to enable accounts.');
+      return;
+    }
+
+    if (password.length < 6) {
+      setError('Use at least 6 characters for your password.');
+      return;
+    }
+
+    setPending(true);
+    try {
+      const credentials = { email: email.trim(), password };
+      const { data, error } = await supabase.auth.signUp(credentials);
+      if (error) {
+        setError(error.message);
+        return;
+      }
+
+      setPassword('');
+      if (data.session) {
+        setMessage('Account created. You are logged in.');
+      } else {
+        setMessage('Check your email to confirm your account, then log in.');
+      }
+    } catch {
+      setError('Could not reach Supabase. Please try again.');
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
-    <form className="auth" onSubmit={event => event.preventDefault()}>
+    <form className="auth" onSubmit={handleSubmit}>
       <h2 className="small-title">ACCOUNT</h2>
       <label htmlFor="email">Email</label>
       <input
         id="email"
         type="email"
         autoComplete="email"
+        disabled={pending}
         required
         value={email}
         onChange={event => setEmail(event.target.value)}
@@ -21,16 +64,18 @@ function AuthForm() {
       <input
         id="password"
         type="password"
-        autoComplete="current-password"
+        autoComplete="new-password"
+        disabled={pending}
         required
         value={password}
         onChange={event => setPassword(event.target.value)}
       />
       <div className="auth-buttons">
-        <button type="button">Log in</button>
-        <button type="button" value="signup">Sign up</button>
+        <button type="button" disabled>Log in</button>
+        <button type="submit" value="signup" disabled={pending}>Sign up</button>
       </div>
-      <p role="status"></p>
+      {error && <p role="alert">{error}</p>}
+      <p role="status">{pending ? 'Please wait...' : message}</p>
     </form>
   );
 }
