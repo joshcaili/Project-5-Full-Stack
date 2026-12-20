@@ -4,6 +4,9 @@ export function notFound(req, res) {
 
 export function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
+  if (err.code === '23505') {
+    return res.status(409).json({ error: 'Already in your list.' });
+  }
   if (err.status === 413) {
     return res.status(413).json({ error: 'Request body too large.' });
   }

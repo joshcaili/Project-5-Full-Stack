@@ -33,6 +33,7 @@ app.get('/api/manga', async (req, res) => {
   let query = supabase
     .from('manga')
     .select('*')
+    .eq('user_id', req.user.id)
     .order('created_at')
     .order('id');
 
@@ -52,7 +53,8 @@ app.get('/api/manga/:id', checkId, async (req, res) => {
   const { data, error } = await supabase
     .from('manga')
     .select('*')
-    .eq('id', req.params.id);
+    .eq('id', req.params.id)
+    .eq('user_id', req.user.id);
 
   if (error) {
     throw error;
@@ -81,6 +83,7 @@ app.post('/api/manga', validateManga, async (req, res) => {
       title: title.trim(),
       author: author.trim(),
       status: status,
+      user_id: req.user.id,
       mal_id: mal_id
     })
     .select();
@@ -115,6 +118,7 @@ app.patch('/api/manga/:id', checkId, validateManga, async (req, res) => {
     .from('manga')
     .update(changes)
     .eq('id', req.params.id)
+    .eq('user_id', req.user.id)
     .select();
 
   if (error) {
@@ -135,6 +139,7 @@ app.delete('/api/manga/:id', checkId, async (req, res) => {
     .from('manga')
     .delete()
     .eq('id', req.params.id)
+    .eq('user_id', req.user.id)
     .select();
 
   if (error) {
