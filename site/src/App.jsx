@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { API_URL, request } from './api.js';
 import AuthForm from './components/AuthForm';
 import Catalog from './components/Catalog';
 import useCatalog from './hooks/useCatalog';
@@ -10,9 +11,7 @@ import MangaSearch from './components/MangaSearch';
 import MangaStatus from './components/MangaStatus';
 import './css/App.css';
 
-const raw = import.meta.env.VITE_API_URL;
-const API_URL = raw ? raw.trim().replace(/\/+$/, '') : null;
-const api = API_URL + '/api/manga';
+const api = '/api/manga';
 
 function App() {
   const [session, setSession] = useState(null);
@@ -69,7 +68,7 @@ function MangaPage({ session, catalog, catalogQuery, setCatalogQuery }) {
     async function loadManga() {
       try {
         if (!API_URL) throw new Error('Missing API address');
-        const response = await fetch(api);
+        const response = await request(api);
         if (!response.ok) throw new Error();
         const items = await response.json();
         if (!Array.isArray(items)) throw new Error();
@@ -118,7 +117,7 @@ function MangaPage({ session, catalog, catalogQuery, setCatalogQuery }) {
     setSaving(true);
     setSaveError('');
     try {
-      const response = await fetch(url, {
+      const response = await request(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),

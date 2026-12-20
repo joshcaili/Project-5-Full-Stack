@@ -1,4 +1,5 @@
 import express from 'express';
+import { requireAuth } from './middleware/requireAuth.js';
 import cors from 'cors';
 import { config } from './config/env.js';
 import { supabase } from './data/supabase.js';
@@ -15,6 +16,7 @@ app.get('/api/health', (req, res) => {
   res.json({ ok: true });
 });
 
+app.use('/api/manga', requireAuth);
 app.use(express.json());
 
 app.get('/', (req, res) => {
