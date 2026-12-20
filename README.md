@@ -1,51 +1,49 @@
-# Project 5 — Mangalist
+# Mangalist — Full Stack
 
-This repository keeps the site and API in separate folders:
+Mangalist is a React-based manga tracker that lets you build and manage your personal manga list. Browse and add existing entries from the MyAnimeList catalog, or use Quick Add to create custom entries for manga not listed in the catalog. Sign in to save and manage your private collection.
 
-- `site/` contains the Vite and React application.
-- `api/` contains the Express server, Supabase connection, and API middleware.
+## Live site and API
 
-The root `package.json` and `package-lock.json` are shared by both folders.
-
-## Setup
-
-Install the dependencies from the repository root:
-
-```sh
-npm ci
-```
-
-Create a `.env` file in the repository root with your Supabase project values:
-
-```env
-SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
-SUPABASE_SECRET_KEY=YOUR_SUPABASE_SECRET_KEY
-VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
-```
-
-Keep `SUPABASE_SECRET_KEY` private. The `VITE_` variables are included in the
-site bundle, so they must contain only the URL and the publishable key. The API
-and Vite both read the root `.env` file.
+- [Mangalist site](https://project-5-mangalist-site.vercel.app)
+- [Mangalist API](https://project-5-mangalist-api.vercel.app)
 
 ## Run locally
 
-Start the API and site in separate terminals from the repository root:
+1. Check that Node.js and npm are installed:
 
-```sh
-npm run api
-```
+   ```sh
+   node --version
+   npm --version
+   ```
 
-```sh
-npm run dev
-```
+2. Open a terminal in the folder containing the root `package.json` and install dependencies:
 
-The API listens on port 3000 by default. Vite serves the site on port 5173 and
-forwards `/api` requests to the local API.
+   ```sh
+   npm ci
+   ```
 
-## Checks
+3. Create a local `.env` file beside the root `package.json`. Set these variable names for the API and site:
 
-```sh
-npm run lint
-npm run build
-```
+   **API:** `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `CORS_ORIGINS`
+
+   **Site:** `VITE_API_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+   Keep `SUPABASE_SECRET_KEY` private. Do not use it in a `VITE_` variable or commit it.
+
+4. Start the API in one terminal:
+
+   ```sh
+   npm run api
+   ```
+
+5. Start the site in a second terminal:
+
+   ```sh
+   npm run dev
+   ```
+
+   Open the local address printed by Vite, usually [http://localhost:5173](http://localhost:5173). Leave both terminals running while using the site.
+
+## Database read access
+
+Manga entries cannot be read without logging in. Each signed-in reader can read only their own saved entries.
