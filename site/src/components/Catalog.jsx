@@ -1,7 +1,7 @@
 import '../css/Catalog.css';
 import { getCover } from '../catalog';
 
-export default function Catalog({ catalog, query, setQuery, saved, onSave, disabled }) {
+export default function Catalog({ signedIn, catalog, query, setQuery, saved, onSave, disabled }) {
   const { data, loading, error, loadManga } = catalog;
 
   if (loading || error || data.length === 0) {
@@ -20,6 +20,12 @@ export default function Catalog({ catalog, query, setQuery, saved, onSave, disab
         </div>
       </section>
     );
+  }
+
+  function goToLogin() {
+    const email = document.getElementById('email');
+    email.scrollIntoView({ block: 'center' });
+    email.focus();
   }
 
   function isSaved(item) {
@@ -58,9 +64,17 @@ export default function Catalog({ catalog, query, setQuery, saved, onSave, disab
               <strong>{item.title}</strong>
               <p>{(item.authors || []).map(author => author.name).join(' · ') || 'Author unknown'}</p>
             </div>
-            {isSaved(item)
-              ? <span>In my list</span>
-              : <button type="button" disabled={disabled} onClick={() => onSave(item)}>Plan to read</button>}
+            {signedIn && isSaved(item) ? (
+              <span>In my list</span>
+            ) : (
+              <button
+                type="button"
+                disabled={signedIn && disabled}
+                onClick={signedIn ? () => onSave(item) : goToLogin}
+              >
+                {signedIn ? 'Plan to read' : 'Log in to save'}
+              </button>
+            )}
           </li>
         ))}
       </ul>

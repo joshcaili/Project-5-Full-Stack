@@ -12,9 +12,36 @@ import MangaStatus from './components/MangaStatus';
 import './css/App.css';
 
 const api = '/api/manga';
+const loginNotice = 'You’re logged in. You can now save manga.';
 
 function App() {
   const [session, setSession] = useState(null);
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    if (!notice) return;
+    if (notice === loginNotice) {
+      const account = document.getElementById('account');
+      account.scrollIntoView({ block: 'center' });
+      account.focus();
+    }
+
+    const timer = setTimeout(() => setNotice(''), 4000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  async function logOut() {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        setNotice('Could not log out. Please try again.');
+        return;
+      }
+      setNotice('You’ve successfully logged out.');
+    } catch {
+      setNotice('Could not log out. Please try again.');
+    }
+  }
 
   useEffect(() => {
     if (!supabase) return;
@@ -41,17 +68,25 @@ function App() {
   const readerId = session ? session.user.id : 'visitor';
 
   return (
-    <MangaPage
-      key={readerId}
-      session={session}
-      catalog={catalog}
-      catalogQuery={catalogQuery}
-      setCatalogQuery={setCatalogQuery}
-    />
+    <>
+      <div className="account-notice" role="status">{notice}</div>
+      <MangaPage
+        key={readerId}
+        session={session}
+        showGuestPanel={!session && !notice}
+        onLogin={() => setNotice(loginNotice)}
+        logOut={logOut}
+        catalog={catalog}
+        catalogQuery={catalogQuery}
+        setCatalogQuery={setCatalogQuery}
+      />
+    </>
   );
 }
 
-function MangaPage({ session, catalog, catalogQuery, setCatalogQuery }) {
+function MangaPage({
+  session, showGuestPanel, onLogin, logOut, catalog, catalogQuery, setCatalogQuery
+}) {
   const [manga, setManga] = useState([]);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -176,10 +211,17 @@ function MangaPage({ session, catalog, catalogQuery, setCatalogQuery }) {
         {session && (
           <>
             <span>Logged in as {session.user.email}</span>
-            <button type="button" onClick={() => supabase.auth.signOut()}>Log out</button>
+            <button type="button" onClick={logOut}>Log out</button>
           </>
         )}
       </header>
+
+      {showGuestPanel && (
+        <div className="guest-panel">
+          <strong>Browsing as a guest</strong>
+          <p>Log in to save titles and use Quick Add.</p>
+        </div>
+      )}
 
       {session && loading && <p role="status">Loading your list...</p>}
       {loadFailed && (
@@ -190,6 +232,7 @@ function MangaPage({ session, catalog, catalogQuery, setCatalogQuery }) {
       {saving && <p role="status">Saving changes...</p>}
       {saveError && <p role="alert">{saveError}</p>}
       <Catalog
+        signedIn={Boolean(session)}
         catalog={catalog}
         query={catalogQuery}
         setQuery={setCatalogQuery}
@@ -198,11 +241,11 @@ function MangaPage({ session, catalog, catalogQuery, setCatalogQuery }) {
         disabled={disabled}
       />
       <main className="page-content">
-        <aside className="profile">
+        <aside className="profile" id="account" tabIndex={-1}>
           <div className="avatar" aria-hidden="true">MR</div>
           <h1>Manga Reader</h1>
 
-          {!session && <AuthForm />}
+          {!session && <AuthForm onLogin={onLogin} />}
           {session && <MangaAdd onAdd={addManga} disabled={disabled} />}
         </aside>
 

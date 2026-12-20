@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { supabase } from '../supabase';
 import '../css/AuthForm.css';
 
-function AuthForm() {
+function AuthForm({ onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -44,10 +44,8 @@ function AuthForm() {
       }
 
       setPassword('');
-      if (!signingUp) {
-        setMessage('You are logged in.');
-      } else if (result.data.session) {
-        setMessage('Account created. You are logged in.');
+      if (result.data.session) {
+        onLogin();
       } else {
         setMessage('Check your email to confirm your account, then log in.');
       }
