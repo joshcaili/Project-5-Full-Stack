@@ -18,6 +18,7 @@ function list(name) {
 export const config = Object.freeze({
   supabaseUrl: required('SUPABASE_URL'),
   supabaseSecretKey: required('SUPABASE_SECRET_KEY'),
+  supabasePublishableKey: required('SUPABASE_PUBLISHABLE_KEY'),
   corsOrigins: list('CORS_ORIGINS'),
   port: Number(process.env.PORT ?? 3000),
 });

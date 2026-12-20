@@ -1,4 +1,4 @@
-import { supabase } from '../data/supabase.js';
+import { supabase, clientForReader } from '../data/supabase.js';
 
 export async function requireAuth(req, res, next) {
   const header = req.headers.authorization ?? '';
@@ -17,5 +17,6 @@ export async function requireAuth(req, res, next) {
   }
 
   req.user = data.user;
+  req.db = clientForReader(token);
   next();
 }

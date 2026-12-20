@@ -2,7 +2,6 @@ import express from 'express';
 import { requireAuth } from './middleware/requireAuth.js';
 import cors from 'cors';
 import { config } from './config/env.js';
-import { supabase } from './data/supabase.js';
 import { checkId, statuses, validateManga } from './middleware/validation.js';
 import { logger } from './middleware/logger.js';
 import { notFound, errorHandler } from './middleware/errors.js';
@@ -30,7 +29,7 @@ app.get('/api/manga', async (req, res) => {
     return res.status(400).json({ error: 'Use Reading, Completed or Plan to read.' });
   }
 
-  let query = supabase
+  let query = req.db
     .from('manga')
     .select('*')
     .eq('user_id', req.user.id)
@@ -50,7 +49,7 @@ app.get('/api/manga', async (req, res) => {
 });
 
 app.get('/api/manga/:id', checkId, async (req, res) => {
-  const { data, error } = await supabase
+  const { data, error } = await req.db
     .from('manga')
     .select('*')
     .eq('id', req.params.id)
@@ -77,7 +76,7 @@ app.post('/api/manga', validateManga, async (req, res) => {
   const mal_id = body.mal_id;
 
   // Insert the manga and return the saved row, including its new ID.
-  const { data, error } = await supabase
+  const { data, error } = await req.db
     .from('manga')
     .insert({
       title: title.trim(),
@@ -114,7 +113,7 @@ app.patch('/api/manga/:id', checkId, validateManga, async (req, res) => {
     changes.status = status;
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await req.db
     .from('manga')
     .update(changes)
     .eq('id', req.params.id)
@@ -135,7 +134,7 @@ app.patch('/api/manga/:id', checkId, validateManga, async (req, res) => {
 });
 
 app.delete('/api/manga/:id', checkId, async (req, res) => {
-  const { data, error } = await supabase
+  const { data, error } = await req.db
     .from('manga')
     .delete()
     .eq('id', req.params.id)
