@@ -1,0 +1,6 @@
+{
+  "name": "mangalist-api",
+  "private": true,
+  "type": "module",
+  "main": "app.js"
+}
