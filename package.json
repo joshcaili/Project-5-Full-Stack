@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "api": "node --env-file-if-exists=.env api/app.js",
+    "api": "node --env-file-if-exists=.env api/server.js",
     "dev": "vite site --config site/vite.config.js --open",
     "build": "vite build site --config site/vite.config.js",
     "lint": "eslint .",
